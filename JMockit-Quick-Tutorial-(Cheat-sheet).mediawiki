@@ -1,0 +1,230 @@
+
+JMockit is a library for Java to create mock objects in unit tests.
+http://code.google.com/p/jmockit/
+
+= Configuration =
+
+In Eclipse
+* Add jmockit.jar to the project build path 
+* Add the following line to VM arguments in the run configuration of unit tests
+  -javaagent:<PATH_TO>/jmockit.jar
+
+{{info|You can assign the line to a variable in Preferences->Run/Debug->String substitution and then use the variable in VM args}}
+{{info|To enable it globally add the line or variable to Default VM arguments in Preferences->Java->Installed JREs->[selected JRE]->Edit...}}
+
+= Examples =
+
+== Creating Mocks ==
+
+Mock an interface
+ <nowiki>
+ SomeInterface mock = Mockit.newEmptyProxy(SomeInterface.class);
+ mock.doSomething();
+ </nowiki>
+
+Mock a class. 
+ <nowiki>
+ Mockit.stubOut(SomeClass.class);
+ SomeClass mock = new SomeClass(); // all instances will be mocks
+ mock.doSomething(); // does nothing
+
+ // Note: Constructor of the super-class will still be called as normal unless the super-class is stubbed as well 
+ </nowiki>
+
+== Mocking methods ==
+
+Mock an interface and override/mock methods
+ <nowiki>
+ SomeInterface mock = new MockUp<SomeInterface>()
+ 		{
+ 			@Mock
+ 			public void doSomething()
+ 			{
+ 				System.out.println("do something else");
+ 			}
+ 		}.getMockInstance();
+ </nowiki>
+
+Mock a class and override some methods. Mocks all existing and new instances of the class.
+Other methods work as defined in the class. Mocking the same class again will override the previous mock.
+ <nowiki>
+  new MockUp<SomeClass>()
+ 			{
+ 				@Mock
+ 				public void doSomething()
+ 				{
+ 					System.out.println("do something else");
+ 				}
+ 			};
+ 	SomeClass mock = new SomeClass(); // all instances will be mocks (also existing ones)
+ 	mock.doSomething(); // prints: do something else
+ 	new SomeClass().doSomething(); // prints: do something else
+ 	</nowiki>
+
+Mock a class and override methods and pass parameters. Other methods work as defined in the class.
+ <nowiki>
+         @MockClass(realClass = SomeClass.class)
+ 	private static class MockSomeClass
+ 	{
+ 		private Object value;
+ 
+ 		private MockSomeClass(Object value)
+ 		{
+ 			this.value = value;
+ 		}
+ 
+ 		@Mock
+ 		public Object doSomethingWithValue()
+ 		{
+ 			//do something
+                         return value;
+ 		}
+ 		
+ 	}
+         
+         //in test method
+         SomeObject value = new SomeObject();
+         Mockit.setUpMock(SomeClass.class, new MockSomeClass(value));
+  </nowiki>
+
+Mock a class and and override the constructor. Access the original object (it).
+ 	<nowiki>
+ 	 new MockUp<SomeClass>()
+ 			{
+ 				SomeClass it;    // "it" gets set by jmockit and refers to the mocked object 
+ 
+ 				@Mock
+ 				public void $init() // mokcing the constructor
+ 				{
+ 					it.doSomething(); // call a method on the actual mocked object
+ 				}
+ 
+ 				@Mock(reentrant = true)  // reentrant lets us call the original methods of SomeClass 
+ 				public boolean getFlag() // mocking the method
+ 				{
+ 					return ! it.getFlag(); // call original method on original class
+ 				}
+ 
+ 			};
+ 	SomeClass mock = new SomeClass(); // performs doSomething()
+ 	</nowiki>
+
+== Mocking static methods ==
+
+Mock a static method. 
+ 	<nowiki>
+ 	 new MockUp<SwingUtilities>()
+ 			{
+ 				@Mock
+ 				public boolean isEventDispatchThread() // this method is static in SwingUtilities
+ 				{
+ 					return true; // so that everything executes on this thread
+ 				}
+ 			};
+ 	</nowiki>
+
+== Testing Behaviour ==
+
+Testing with Verifications.
+
+JMockit annotations:
+* @Mocked will mock all instances of a class
+* @Injectable will mock a single instance of a class - has to be passed in to object under test
+* @Cascading is like @Mocked but will also return new mocks from methods
+
+ 	<nowiki>
+ 	public class ExampleTest
+ 	{
+ 		@Test
+ 		public void testWithVerifications(@Mocked SomeDep mockDependency)  // becomes a mock object (all instances of SomeDep)
+ 		{
+ 			SomeClass importantObject = new SomeClass(mockDependency); // the class we are going to test
+ 			
+ 			importantObject.doOperation(); // should call mockDependency.doSomething... methods
+ 			
+ 			new Verifications()
+ 			{  // verify that these calls were made (other calls to mockDependency are permitted)
+ 				{
+ 					mockDependency.doSomething( anyString, anyBoolean, anyInt );
+ 					mockDependency.doSomethingElse();  
+ 				}
+ 			};
+ 		}
+ 	}
+ 	</nowiki>
+
+ 	<nowiki>
+ 		@Test
+ 		public void testListenerNotification(
+ 				@Mocked final MyListener listener)
+ 		{
+ 			myObject.addListener(listener);
+ 
+ 			myObject.doWorkThatFiresEvents();
+ 
+ 			new Verifications() // verify that the event listener was called
+ 			{
+ 				{
+ 					listener
+ 						.onEvent(withInstanceOf(MyEvent.class));
+ 				}
+ 			};
+ 		}
+ 	</nowiki>
+ 
+Testing with expectations 
+ 	<nowiki>
+ 		@Test
+ 		public void testAdminHasAllPriviledges(@Injectable User user) {
+ 
+ 			System.out.println(user.getName()); // prints null
+ 			
+ 			new Expectations() // all expectation must be executed 
+ 			{					// (other calls to user are not permitted)
+ 				{
+ 					user.getName(); returns("admin"); // make getName return "admin"
+ 				}
+ 			};
+ 			
+ 			// System.out.println(user.getName()); // prints admin 
+ 
+ 			assertEquals( ALL, authModule.getPrivildges(user) );
+ 		}
+ 	</nowiki>
+
+Testing that a method got called on an object
+ 	<nowiki>
+ 		@Test
+ 		public void whenServerIsStarted_ConnectionIsStarted(@Cascading Connection connection) throws Exception
+ 		{
+ 			new Server(connection, model).start(); // start the server
+ 
+ 			new Verifications()
+ 			{{
+ 				connection.start(); // verify server started connection 
+ 			}};
+ 		}
+ 	</nowiki>
+
+== Testing & logging ==
+
+JMockit provides special mock factories for Slf4j. http://jmockit.googlecode.com/svn/trunk/www/javadoc/mockit/integration/logging/Slf4jMocks.html
+
+To stub out Slf4j and prevent logger output from appearing in the console:
+ 	<nowiki>
+ 	@UsingMocksAndStubs(Slf4jMocks.class) // needs this annotation
+ 	public final class SomeClassTest {
+ 		@Test
+ 		public void whenDoesStuff_SomethingHappens()
+ 		{
+ 			new SomeClass().doStuff();
+ 					....
+ 		}
+ 	}
+ 	</nowiki>
+
+== Tips and Tricks ==
+
+- If you want the mock to return mocks from its methods use the @Cascading annotation instead of @Mocked. (e.g. @Cascading Dep dep1; OtherDep otherDepMock = dep1.getDep() )
+
+
