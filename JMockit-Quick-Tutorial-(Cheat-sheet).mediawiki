@@ -1,4 +1,3 @@
-
 JMockit is a library for Java to create mock objects in unit tests.
 http://code.google.com/p/jmockit/
 
@@ -6,7 +5,7 @@ http://code.google.com/p/jmockit/
 
 In Eclipse
 * Add jmockit.jar to the project build path 
-* Add the following line to VM arguments in the run configuration of unit tests
+* Add the following line to VM arguments in the run configuration of unit tests or make sure JMockit comes before JUnit
   -javaagent:<PATH_TO>/jmockit.jar
 
 {{info|You can assign the line to a variable in Preferences->Run/Debug->String substitution and then use the variable in VM args}}
@@ -226,5 +225,4 @@ To stub out Slf4j and prevent logger output from appearing in the console:
 == Tips and Tricks ==
 
 - If you want the mock to return mocks from its methods use the @Cascading annotation instead of @Mocked. (e.g. @Cascading Dep dep1; OtherDep otherDepMock = dep1.getDep() )
-
 
