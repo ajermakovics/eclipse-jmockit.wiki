@@ -1,5 +1,5 @@
 JMockit is a library for Java to create mock objects in unit tests.
-http://code.google.com/p/jmockit/
+http://ajermakovics.github.io/eclipse-jmockit-assist/
 
 = Configuration =
 
@@ -225,4 +225,3 @@ To stub out Slf4j and prevent logger output from appearing in the console:
 == Tips and Tricks ==
 
 - If you want the mock to return mocks from its methods use the @Cascading annotation instead of @Mocked. (e.g. @Cascading Dep dep1; OtherDep otherDepMock = dep1.getDep() )
-
