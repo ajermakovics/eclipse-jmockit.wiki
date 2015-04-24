@@ -41,7 +41,7 @@ Mock an interface and override/mock methods
  	{
  		System.out.println("do something else");
  	}
-}.getMockInstance();
+ }.getMockInstance();
  </nowiki>
 
 Mock a class and override some methods. Mocks all existing and new instances of the class.
