@@ -35,34 +35,35 @@ Mock a class.
 Mock an interface and override/mock methods
  <nowiki>
  SomeInterface mock = new MockUp<SomeInterface>()
- 		{
- 			@Mock
- 			public void doSomething()
- 			{
- 				System.out.println("do something else");
- 			}
- 		}.getMockInstance();
+ {
+ 	@Mock
+ 	public void doSomething()
+ 	{
+ 		System.out.println("do something else");
+ 	}
+}.getMockInstance();
  </nowiki>
 
 Mock a class and override some methods. Mocks all existing and new instances of the class.
 Other methods work as defined in the class. Mocking the same class again will override the previous mock.
  <nowiki>
-  new MockUp<SomeClass>()
- 			{
- 				@Mock
- 				public void doSomething()
- 				{
- 					System.out.println("do something else");
- 				}
- 			};
- 	SomeClass mock = new SomeClass(); // all instances will be mocks (also existing ones)
- 	mock.doSomething(); // prints: do something else
- 	new SomeClass().doSomething(); // prints: do something else
- 	</nowiki>
+ new MockUp<SomeClass>()
+ {
+ 	@Mock
+ 	public void doSomething()
+ 	{
+ 		System.out.println("do something else");
+	}
+ };
+ 
+ SomeClass mock = new SomeClass(); // all instances will be mocks (also existing ones)
+ mock.doSomething(); // prints: do something else
+ new SomeClass().doSomething(); // prints: do something else
+ </nowiki>
 
 Mock a class and override methods and pass parameters. Other methods work as defined in the class.
  <nowiki>
-         @MockClass(realClass = SomeClass.class)
+        @MockClass(realClass = SomeClass.class)
  	private static class MockSomeClass
  	{
  		private Object value;
@@ -89,22 +90,22 @@ Mock a class and override methods and pass parameters. Other methods work as def
 Mock a class and and override the constructor. Access the original object (it).
  	<nowiki>
  	 new MockUp<SomeClass>()
- 			{
- 				SomeClass it;    // "it" gets set by jmockit and refers to the mocked object 
+ 	{
+ 		SomeClass it;    // "it" gets set by jmockit and refers to the mocked object 
  
- 				@Mock
- 				public void $init() // mokcing the constructor
- 				{
- 					it.doSomething(); // call a method on the actual mocked object
- 				}
+ 		@Mock
+ 		public void $init() // mokcing the constructor
+ 		{
+ 			it.doSomething(); // call a method on the actual mocked object
+ 		}
  
- 				@Mock(reentrant = true)  // reentrant lets us call the original methods of SomeClass 
- 				public boolean getFlag() // mocking the method
- 				{
- 					return ! it.getFlag(); // call original method on original class
- 				}
+ 		@Mock(reentrant = true)  // reentrant lets us call the original methods of SomeClass 
+ 		public boolean getFlag() // mocking the method
+ 		{
+ 			return ! it.getFlag(); // call original method on original class
+ 		}
  
- 			};
+ 	};
  	SomeClass mock = new SomeClass(); // performs doSomething()
  	</nowiki>
 
@@ -112,14 +113,14 @@ Mock a class and and override the constructor. Access the original object (it).
 
 Mock a static method. 
  	<nowiki>
- 	 new MockUp<SwingUtilities>()
- 			{
- 				@Mock
- 				public boolean isEventDispatchThread() // this method is static in SwingUtilities
- 				{
- 					return true; // so that everything executes on this thread
- 				}
- 			};
+ 	new MockUp<SwingUtilities>()
+ 	{
+ 		@Mock
+ 		public boolean isEventDispatchThread() // this method is static in SwingUtilities
+ 		{
+ 			return true; // so that everything executes on this thread
+ 		}
+ 	};
  	</nowiki>
 
 == Testing Behaviour ==
