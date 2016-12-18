@@ -21,7 +21,7 @@ Mock an interface
  mock.doSomething();
  </nowiki>
 
-Mock a class. 
+Mock a class (Note that the Mockit.stubOut was removed in v1.4 http://jmockit.org/changes.html and you should use the Mockup class now). 
  <nowiki>
  Mockit.stubOut(SomeClass.class);
  SomeClass mock = new SomeClass(); // all instances will be mocks
